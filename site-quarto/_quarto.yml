@@ -1,0 +1,22 @@
+project:
+  type: website
+
+website:
+  title: "Arka Docs"
+  navbar:
+    left:
+      - href: index.md
+        text: Inicio
+      - href: gateway.md
+        text: Gateway
+      - href: inventory.md
+        text: Inventory
+      - href: orders.md
+        text: Orders
+      - href: skills.md
+        text: Skills
+
+format:
+  html:
+    toc: true
+    mermaid: true
