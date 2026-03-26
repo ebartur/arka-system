@@ -19,4 +19,4 @@ website:
 format:
   html:
     toc: true
-    mermaid: true
+    mermaid:  {}
