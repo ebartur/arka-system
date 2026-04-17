@@ -25,3 +25,28 @@ replay_pid*
 
 # Env (opcional)
 .env
+
+# Local Gradle user cache
+**/.gradle-user/
+
+# Local Gradle user cache
+**/.gradle-user/
+
+# Monorepo generated files
+**/.gradle-user/
+**/.gradle/
+**/build/
+**/bin/
+**/.idea/
+**/out/
+
+# Monorepo generated files
+**/.gradle-user-home/
+**/.gradle-user/
+**/.gradle/
+**/build/
+**/bin/
+**/.idea/
+**/out/
+
+**/.gradle-user-home/
