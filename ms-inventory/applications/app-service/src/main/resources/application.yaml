@@ -1,0 +1,50 @@
+﻿server:
+  port: ${SERVER_PORT:8083}
+spring:
+  application:
+    name: "MsInventory"
+  devtools:
+    add-properties: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      group-id: ${KAFKA_CONSUMER_GROUP:${spring.application.name}}
+  sql:
+    init:
+      mode: never
+  profiles:
+    include: null
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus"
+  endpoint:
+    health:
+      probes:
+        enabled: true
+cors:
+  allowed-origins: "http://localhost:4200,http://localhost:8080"
+adapters:
+  r2dbc:
+    host: ${POSTGRES_INVENTORY_HOST:localhost}
+    port: ${POSTGRES_INVENTORY_PORT:5433}
+    database: ${POSTGRES_INVENTORY_DB:db_inventory}
+    schema: ${POSTGRES_INVENTORY_SCHEMA:public}
+    username: ${POSTGRES_USER:arka}
+    password: ${POSTGRES_PASSWORD:arkaSecret2025}
+reactive:
+  commons:
+    kafka:
+      app:
+        enabled: ${INVENTORY_EVENTS_ENABLED:true}
+        app-name: ${spring.application.name}
+inventory:
+  outbox:
+    relay:
+      enabled: ${INVENTORY_OUTBOX_RELAY_ENABLED:true}
+      initial-delay: ${INVENTORY_OUTBOX_RELAY_INITIAL_DELAY_MS:2000}
+      fixed-delay: ${INVENTORY_OUTBOX_RELAY_FIXED_DELAY_MS:1000}
+      batch-size: ${INVENTORY_OUTBOX_RELAY_BATCH_SIZE:20}
+      processing-timeout-ms: ${INVENTORY_OUTBOX_RELAY_PROCESSING_TIMEOUT_MS:30000}

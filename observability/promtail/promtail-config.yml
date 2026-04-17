@@ -1,0 +1,53 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: arka-app-logs
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-inventory
+          __path__: /var/log/arka/ms-inventory.log
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-orders
+          __path__: /var/log/arka/ms-orders.log
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-payment
+          __path__: /var/log/arka/ms-payment.log
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-catalog
+          __path__: /var/log/arka/ms-catalog.log
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-notifications
+          __path__: /var/log/arka/ms-notifications.log
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-cart
+          __path__: /var/log/arka/ms-cart.log
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-reports
+          __path__: /var/log/arka/ms-reports.log
+      - targets: [localhost]
+        labels:
+          job: arka-app-logs
+          service: ms-gateway
+          __path__: /var/log/arka/ms-gateway.log

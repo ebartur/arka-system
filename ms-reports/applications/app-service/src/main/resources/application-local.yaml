@@ -1,0 +1,4 @@
+reports:
+  export:
+    s3:
+      enabled: false

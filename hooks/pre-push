@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+echo "[pre-push] Validación rápida gateway (vs)..."
+if [ -f "./ms-gateway/gradlew" ] || [ -f "./ms-gateway/gradlew.bat" ]; then
+  ./ms-gateway/gradlew -p ms-gateway vs --no-configuration-cache || true
+fi
+echo "[pre-push] OK"

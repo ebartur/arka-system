@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Recursos base de Arka para demo local con LocalStack
+
+Resources:
+  ReportsExportsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: arka-reports-exports
+
+  PaymentProviderSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: arka/payment/provider
+      SecretString: |
+        {
+          "provider": "SIMULATED",
+          "timeoutMs": 5000,
+          "currency": "PEN"
+        }
+
+Outputs:
+  ReportsBucketName:
+    Value: !Ref ReportsExportsBucket
+  PaymentProviderSecretName:
+    Value: !Ref PaymentProviderSecret

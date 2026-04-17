@@ -1,0 +1,38 @@
+Parallel Configuration Cache is an incubating feature.
+Calculating task graph as no cached configuration is available for tasks: projects
+
+> Task :projects
+
+Projects:
+
+------------------------------------------------------------
+Root project 'MsCatalog'
+------------------------------------------------------------
+
+Location: D:\ACELERA\github\arka-system\ms-catalog
+
+Project hierarchy:
+
+Root project 'MsCatalog'
++--- Project ':app-service'
++--- Project ':async-event-bus'
++--- Project ':model'
++--- Project ':mongo-repository'
++--- Project ':reactive-web'
+\--- Project ':usecase'
+
+Project locations:
+
+project ':app-service' - \applications\app-service
+project ':async-event-bus' - \infrastructure\driven-adapters\async-event-bus
+project ':model' - \domain\model
+project ':mongo-repository' - \infrastructure\driven-adapters\mongo-repository
+project ':reactive-web' - \infrastructure\entry-points\reactive-web
+project ':usecase' - \domain\usecase
+
+To see a list of the tasks of a project, run gradlew <project-path>:tasks
+For example, try running gradlew :app-service:tasks
+
+BUILD SUCCESSFUL in 1s
+1 actionable task: 1 executed
+Configuration cache entry stored.
