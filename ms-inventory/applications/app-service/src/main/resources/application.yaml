@@ -33,7 +33,7 @@ adapters:
     database: ${POSTGRES_INVENTORY_DB:db_inventory}
     schema: ${POSTGRES_INVENTORY_SCHEMA:public}
     username: ${POSTGRES_USER:arka}
-    password: ${POSTGRES_PASSWORD:arkaSecret2025}
+    password: ${POSTGRES_PASSWORD:arkaDevPassword}
 reactive:
   commons:
     kafka:

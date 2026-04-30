@@ -1,7 +1,7 @@
 package pe.com.arka.inventory.model.inventory.exceptions;
 
-public class InvalidStockAdjustmentException extends RuntimeException {
+public class InvalidStockAdjustmentException extends DomainException {
     public InvalidStockAdjustmentException(String message) {
-        super(message);
+        super("INVALID_STOCK_ADJUSTMENT", ErrorCategory.VALIDATION, message);
     }
 }

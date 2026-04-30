@@ -28,4 +28,4 @@ adapters:
     database: ${POSTGRES_PAYMENT_DB:db_payment}
     schema: ${POSTGRES_PAYMENT_SCHEMA:public}
     username: ${POSTGRES_USER:arka}
-    password: ${POSTGRES_PASSWORD:arkaSecret2025}
+    password: ${POSTGRES_PASSWORD:arkaDevPassword}

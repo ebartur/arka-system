@@ -8,4 +8,5 @@ import java.time.ZoneId;
 
 public interface SalesSummaryExportGateway {
     Mono<SalesSummaryExportResult> export(SalesSummary summary, ZoneId zoneId);
+    Mono<String> loadContent(String bucketName, String objectKey);
 }

@@ -1,25 +1,58 @@
 package pe.com.arka.payment.api;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.support.WebExchangeBindException;
+import org.springframework.web.server.ServerWebInputException;
 import pe.com.arka.payment.api.dto.ApiErrorResponse;
-import pe.com.arka.payment.model.payment.exceptions.InvalidPaymentException;
-import pe.com.arka.payment.model.payment.exceptions.PaymentNotFoundException;
+import pe.com.arka.payment.model.payment.exceptions.DomainException;
+import pe.com.arka.payment.model.payment.exceptions.ErrorCategory;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
-    @ExceptionHandler(InvalidPaymentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiErrorResponse handleInvalidPayment(InvalidPaymentException exception) {
-        return new ApiErrorResponse("INVALID_PAYMENT", exception.getMessage());
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<ApiErrorResponse> handleDomainException(
+            DomainException exception,
+            ServerHttpRequest request
+    ) {
+        return buildResponse(toHttpStatus(exception.getCategory()), exception.getCode(), exception.getMessage(), request);
     }
 
-    @ExceptionHandler(PaymentNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ApiErrorResponse handlePaymentNotFound(PaymentNotFoundException exception) {
-        return new ApiErrorResponse("PAYMENT_NOT_FOUND", exception.getMessage());
+    @ExceptionHandler({WebExchangeBindException.class, ServerWebInputException.class})
+    public ResponseEntity<ApiErrorResponse> handleInvalidRequest(Exception exception, ServerHttpRequest request) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "La solicitud no tiene un formato valido", request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedError(Exception exception, ServerHttpRequest request) {
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Ocurrio un error inesperado", request);
+    }
+
+    private ResponseEntity<ApiErrorResponse> buildResponse(
+            HttpStatus status,
+            String code,
+            String message,
+            ServerHttpRequest request
+    ) {
+        return ResponseEntity.status(status)
+                .contentType(new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8))
+                .body(new ApiErrorResponse(code, message, Instant.now(), request.getPath().value()));
+    }
+
+    private HttpStatus toHttpStatus(ErrorCategory category) {
+        return switch (category) {
+            case VALIDATION -> HttpStatus.BAD_REQUEST;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case CONFLICT -> HttpStatus.CONFLICT;
+            case TECHNICAL -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
     }
 }

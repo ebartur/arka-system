@@ -32,6 +32,15 @@ reactive:
         enabled: true
         app-name: ${spring.application.name}
 
+catalog:
+  outbox:
+    relay:
+      enabled: ${CATALOG_OUTBOX_RELAY_ENABLED:true}
+      initial-delay: ${CATALOG_OUTBOX_RELAY_INITIAL_DELAY_MS:2000}
+      fixed-delay: ${CATALOG_OUTBOX_RELAY_FIXED_DELAY_MS:1000}
+      batch-size: ${CATALOG_OUTBOX_RELAY_BATCH_SIZE:20}
+      processing-timeout-ms: ${CATALOG_OUTBOX_RELAY_PROCESSING_TIMEOUT_MS:30000}
+
 management:
   endpoints:
     web:

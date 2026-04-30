@@ -5,7 +5,11 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import pe.com.arka.orders.model.order.gateways.OrderGateway;
+import pe.com.arka.orders.model.payment.gateways.PaymentGateway;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class UseCasesConfigTest {
 
@@ -31,14 +35,13 @@ class UseCasesConfigTest {
     static class TestConfig {
 
         @Bean
-        public MyUseCase myUseCase() {
-            return new MyUseCase();
+        public OrderGateway orderGateway() {
+            return mock(OrderGateway.class);
         }
-    }
 
-    static class MyUseCase {
-        public String execute() {
-            return "MyUseCase Test";
+        @Bean
+        public PaymentGateway paymentGateway() {
+            return mock(PaymentGateway.class);
         }
     }
 }

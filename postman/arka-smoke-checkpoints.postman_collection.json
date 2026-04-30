@@ -48,7 +48,7 @@
                      },
                      {
                          "key":  "password",
-                         "value":  "Test12345*"
+                         "value":  "ArkaLocal123!"
                      },
                      {
                          "key":  "access_token",
@@ -64,7 +64,7 @@
                      },
                      {
                          "key":  "viewerPassword",
-                         "value":  "Test12345*"
+                         "value":  "ArkaLocal123!"
                      },
                      {
                          "key":  "viewer_access_token",

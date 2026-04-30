@@ -1,14 +1,18 @@
 package pe.com.arka.orders.api;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.support.WebExchangeBindException;
+import org.springframework.web.server.ServerWebInputException;
 import pe.com.arka.orders.api.dto.ApiErrorResponse;
-import pe.com.arka.orders.model.order.exceptions.InvalidOrderException;
-import pe.com.arka.orders.model.order.exceptions.InvalidOrderTransitionException;
-import pe.com.arka.orders.model.order.exceptions.OrderNotFoundException;
+import pe.com.arka.orders.model.order.exceptions.DomainException;
+import pe.com.arka.orders.model.order.exceptions.ErrorCategory;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -16,29 +20,44 @@ import java.time.Instant;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(InvalidOrderException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidOrder(InvalidOrderException exception) {
-        return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_ORDER", exception.getMessage());
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<ApiErrorResponse> handleDomainException(
+            DomainException exception,
+            ServerHttpRequest request
+    ) {
+        return buildResponse(toHttpStatus(exception.getCategory()), exception.getCode(), exception.getMessage(), request);
     }
 
-    @ExceptionHandler(OrderNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleOrderNotFound(OrderNotFoundException exception) {
-        return buildResponse(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND", exception.getMessage());
-    }
-
-    @ExceptionHandler(InvalidOrderTransitionException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidTransition(InvalidOrderTransitionException exception) {
-        return buildResponse(HttpStatus.CONFLICT, "INVALID_ORDER_TRANSITION", exception.getMessage());
+    @ExceptionHandler({WebExchangeBindException.class, ServerWebInputException.class})
+    public ResponseEntity<ApiErrorResponse> handleInvalidRequest(Exception exception, ServerHttpRequest request) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "La solicitud no tiene un formato valido", request);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiErrorResponse> handleUnexpectedError(Exception exception) {
-        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", exception.getMessage());
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedError(Exception exception, ServerHttpRequest request) {
+        log.error("Unexpected orders API error at {}", request.getPath().value(), exception);
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Ocurrio un error inesperado", request);
     }
 
-    private ResponseEntity<ApiErrorResponse> buildResponse(HttpStatus status, String code, String message) {
+    private ResponseEntity<ApiErrorResponse> buildResponse(
+            HttpStatus status,
+            String code,
+            String message,
+            ServerHttpRequest request
+    ) {
         return ResponseEntity.status(status)
                 .contentType(new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8))
-                .body(new ApiErrorResponse(code, message, Instant.now()));
+                .body(new ApiErrorResponse(code, message, Instant.now(), request.getPath().value()));
+    }
+
+    private HttpStatus toHttpStatus(ErrorCategory category) {
+        return switch (category) {
+            case VALIDATION -> HttpStatus.BAD_REQUEST;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case CONFLICT -> HttpStatus.CONFLICT;
+            case TECHNICAL -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
     }
 }

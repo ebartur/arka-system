@@ -1,25 +1,36 @@
 package pe.com.arka.catalog.api.config;
 
-import pe.com.arka.catalog.api.ApiRest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ContextConfiguration;
+import org.mockito.Mockito;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import pe.com.arka.catalog.api.ApiRest;
+import pe.com.arka.catalog.api.GlobalExceptionHandler;
+import pe.com.arka.catalog.usecase.product.RegisterProductUseCase;
 
-@ContextConfiguration(classes = {ApiRest.class})
-@WebFluxTest
-@Import({CorsConfig.class, SecurityHeadersConfig.class})
+import java.util.List;
+
 class ConfigTest {
 
-    @Autowired
     private WebTestClient webTestClient;
 
+    @BeforeEach
+    void setUp() {
+        RegisterProductUseCase registerProductUseCase = Mockito.mock(RegisterProductUseCase.class);
+        webTestClient = WebTestClient.bindToController(new ApiRest(registerProductUseCase))
+                .controllerAdvice(new GlobalExceptionHandler())
+                .webFilter(new CorsConfig().corsWebFilter(List.of("http://localhost:4200")))
+                .webFilter(new SecurityHeadersConfig())
+                .configureClient()
+                .build();
+    }
+
     @Test
-    void corsConfigurationShouldAllowOrigins() {
+    void shouldExposeSecurityHeadersOnPing() {
         webTestClient.get()
-                .uri("/api/usecase/path")
+                .uri("/api/v1/catalog/ping")
+                .accept(MediaType.APPLICATION_JSON)
                 .exchange()
                 .expectStatus().isOk()
                 .expectHeader().valueEquals("Content-Security-Policy",
@@ -31,5 +42,4 @@ class ConfigTest {
                 .expectHeader().valueEquals("Pragma", "no-cache")
                 .expectHeader().valueEquals("Referrer-Policy", "strict-origin-when-cross-origin");
     }
-
 }

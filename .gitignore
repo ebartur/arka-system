@@ -1,16 +1,5 @@
-# Compiled class file
+# Java / Gradle
 *.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
 *.jar
 *.war
 *.nar
@@ -18,35 +7,49 @@
 *.zip
 *.tar.gz
 *.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+.mtj.tmp/
 hs_err_pid*
 replay_pid*
 
-# Env (opcional)
+# Logs
+*.log
+logs/
+**/replay_pid*.log
+
+# Local env
 .env
+README_LOCAL.md
 
-# Local Gradle user cache
-**/.gradle-user/
+# Private study/demo material
+PANEL_*.md
+PANEL_*.qmd
+scripts/
 
-# Local Gradle user cache
-**/.gradle-user/
+# Quarto local/site material
+site-quarto/
+docs/*.qmd
+.github/workflows/quarto-*.yml
 
-# Monorepo generated files
-**/.gradle-user/
-**/.gradle/
-**/build/
-**/bin/
+# IDE / tooling
 **/.idea/
 **/out/
+**/.tmp-*/
+**/_scaffold-projects.txt
+.tools/
+agents/
+skills/
+**/GITHUB-WORKFLOW.md
 
-# Monorepo generated files
-**/.gradle-user-home/
-**/.gradle-user/
+# Gradle local caches
 **/.gradle/
+**/.gradle-user/
+**/.gradle-user-home/
+
+# Build outputs
 **/build/
 **/bin/
-**/.idea/
-**/out/
+**/build-cache/
 
-**/.gradle-user-home/
+# Quarto generated output
+site-quarto/.quarto/
+site-quarto/_site/

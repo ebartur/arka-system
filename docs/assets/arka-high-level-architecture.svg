@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" role="img" aria-labelledby="title desc">
+  <title id="title">Arka System high level architecture</title>
+  <desc id="desc">High level architecture diagram for Arka System with gateway, microservices, databases, Kafka, Keycloak, LocalStack S3 and observability.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f4eb"/>
+      <stop offset="48%" stop-color="#edf6f3"/>
+      <stop offset="100%" stop-color="#f4efe7"/>
+    </linearGradient>
+    <linearGradient id="service" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e8f4f1"/>
+    </linearGradient>
+    <linearGradient id="event" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#183a4a"/>
+      <stop offset="100%" stop-color="#0e7c7b"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#16333d" flood-opacity="0.14"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#22424d"/>
+    </marker>
+    <marker id="arrowLight" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#0e7c7b"/>
+    </marker>
+    <style>
+      .title { font: 800 42px Segoe UI, Arial, sans-serif; fill: #183a4a; }
+      .subtitle { font: 500 18px Segoe UI, Arial, sans-serif; fill: #48636b; }
+      .section { font: 800 15px Segoe UI, Arial, sans-serif; fill: #6b4e2e; letter-spacing: 0.08em; }
+      .nodeTitle { font: 800 20px Segoe UI, Arial, sans-serif; fill: #183a4a; }
+      .nodeText { font: 500 14px Segoe UI, Arial, sans-serif; fill: #48636b; }
+      .smallText { font: 600 13px Segoe UI, Arial, sans-serif; fill: #5d7077; }
+      .tinyText { font: 600 12px Segoe UI, Arial, sans-serif; fill: #f8fbfa; }
+      .serviceBox { fill: url(#service); stroke: #b7d8d0; stroke-width: 1.5; rx: 20; filter: url(#shadow); }
+      .infraBox { fill: #fff8ea; stroke: #e3bc74; stroke-width: 1.5; rx: 20; filter: url(#shadow); }
+      .dataBox { fill: #f7fbff; stroke: #9fc0d8; stroke-width: 1.5; rx: 18; filter: url(#shadow); }
+      .gatewayBox { fill: #183a4a; stroke: #183a4a; stroke-width: 2; rx: 24; filter: url(#shadow); }
+      .gatewayText { font: 800 22px Segoe UI, Arial, sans-serif; fill: #ffffff; }
+      .gatewaySub { font: 500 14px Segoe UI, Arial, sans-serif; fill: #c7dedb; }
+      .line { stroke: #22424d; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .eventLine { stroke: #0e7c7b; stroke-width: 2.6; fill: none; marker-end: url(#arrowLight); }
+      .dashLine { stroke: #9b6b3f; stroke-width: 2; fill: none; stroke-dasharray: 8 8; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1400" height="860" fill="url(#bg)"/>
+  <circle cx="1230" cy="110" r="135" fill="#ffd78a" opacity="0.28"/>
+  <circle cx="120" cy="750" r="180" fill="#8ed4c8" opacity="0.22"/>
+
+  <text x="64" y="76" class="title">Arka System</text>
+  <text x="66" y="108" class="subtitle">Microservicios, eventos, saga coreografiada, outbox, idempotencia y calidad automatizada</text>
+
+  <text x="78" y="165" class="section">ENTRADA Y SEGURIDAD</text>
+  <text x="78" y="390" class="section">MICROSERVICIOS</text>
+  <text x="78" y="610" class="section">DATOS, EVENTOS Y OBSERVABILIDAD</text>
+
+  <rect x="78" y="190" width="190" height="92" class="infraBox"/>
+  <text x="104" y="229" class="nodeTitle">Cliente</text>
+  <text x="104" y="255" class="nodeText">Web / Mobile</text>
+
+  <rect x="330" y="178" width="250" height="118" class="gatewayBox"/>
+  <text x="373" y="225" class="gatewayText">ms-gateway</text>
+  <text x="373" y="253" class="gatewaySub">API gateway + rutas</text>
+  <text x="373" y="276" class="gatewaySub">contexto JWT</text>
+
+  <rect x="642" y="190" width="210" height="92" class="infraBox"/>
+  <text x="685" y="229" class="nodeTitle">Keycloak</text>
+  <text x="685" y="255" class="nodeText">Auth local</text>
+
+  <path d="M268 236 C292 236 306 236 330 236" class="line"/>
+  <path d="M580 236 C606 236 618 236 642 236" class="line"/>
+
+  <rect x="88" y="415" width="165" height="96" class="serviceBox"/>
+  <text x="116" y="454" class="nodeTitle">ms-catalog</text>
+  <text x="116" y="480" class="nodeText">productos</text>
+
+  <rect x="282" y="415" width="175" height="96" class="serviceBox"/>
+  <text x="306" y="454" class="nodeTitle">ms-inventory</text>
+  <text x="306" y="480" class="nodeText">stock atomico</text>
+
+  <rect x="486" y="415" width="165" height="96" class="serviceBox"/>
+  <text x="520" y="454" class="nodeTitle">ms-orders</text>
+  <text x="520" y="480" class="nodeText">checkout</text>
+
+  <rect x="680" y="415" width="170" height="96" class="serviceBox"/>
+  <text x="710" y="454" class="nodeTitle">ms-payment</text>
+  <text x="710" y="480" class="nodeText">pago/refund</text>
+
+  <rect x="879" y="415" width="145" height="96" class="serviceBox"/>
+  <text x="915" y="454" class="nodeTitle">ms-cart</text>
+  <text x="915" y="480" class="nodeText">carrito</text>
+
+  <rect x="1053" y="415" width="160" height="96" class="serviceBox"/>
+  <text x="1086" y="454" class="nodeTitle">ms-reports</text>
+  <text x="1086" y="480" class="nodeText">CQRS</text>
+
+  <rect x="1138" y="255" width="190" height="92" class="serviceBox"/>
+  <text x="1160" y="294" class="nodeTitle">notifications</text>
+  <text x="1160" y="320" class="nodeText">eventos usuario</text>
+
+  <path d="M455 296 C455 350 170 360 170 415" class="line"/>
+  <path d="M455 296 C455 350 370 360 370 415" class="line"/>
+  <path d="M455 296 C455 350 568 360 568 415" class="line"/>
+  <path d="M455 296 C455 350 765 360 765 415" class="line"/>
+  <path d="M455 296 C455 350 952 360 952 415" class="line"/>
+  <path d="M455 296 C455 350 1133 360 1133 415" class="line"/>
+
+  <rect x="86" y="650" width="170" height="76" class="dataBox"/>
+  <text x="120" y="682" class="nodeTitle">MongoDB</text>
+  <text x="120" y="706" class="nodeText">catalog/cart</text>
+
+  <rect x="306" y="650" width="190" height="76" class="dataBox"/>
+  <text x="342" y="682" class="nodeTitle">PostgreSQL</text>
+  <text x="342" y="706" class="nodeText">inventory/orders</text>
+
+  <rect x="535" y="650" width="190" height="76" class="dataBox"/>
+  <text x="578" y="682" class="nodeTitle">PostgreSQL</text>
+  <text x="578" y="706" class="nodeText">payment</text>
+
+  <rect x="772" y="650" width="330" height="86" fill="url(#event)" rx="28" filter="url(#shadow)"/>
+  <text x="896" y="686" class="gatewayText">Kafka</text>
+  <text x="834" y="713" class="tinyText">events: order-created, stock-reserved, stock-rejected, status-changed</text>
+
+  <rect x="1142" y="650" width="170" height="76" class="dataBox"/>
+  <text x="1178" y="682" class="nodeTitle">MongoDB</text>
+  <text x="1178" y="706" class="nodeText">reports/notifs</text>
+
+  <rect x="1138" y="755" width="174" height="66" class="infraBox"/>
+  <text x="1176" y="784" class="nodeTitle">S3 local</text>
+  <text x="1176" y="807" class="nodeText">LocalStack</text>
+
+  <rect x="78" y="755" width="300" height="66" class="infraBox"/>
+  <text x="113" y="784" class="nodeTitle">Observabilidad</text>
+  <text x="113" y="807" class="nodeText">Prometheus / Grafana / Loki</text>
+
+  <path d="M171 511 C171 558 171 604 171 650" class="line"/>
+  <path d="M369 511 C382 558 395 604 401 650" class="line"/>
+  <path d="M568 511 C575 558 610 604 630 650" class="line"/>
+  <path d="M765 511 C745 558 704 604 630 650" class="line"/>
+  <path d="M952 511 C944 566 930 604 920 650" class="eventLine"/>
+  <path d="M1133 511 C1167 565 1203 604 1227 650" class="line"/>
+  <path d="M1233 347 C1230 455 1228 552 1227 650" class="line"/>
+  <path d="M1133 511 C1160 598 1188 704 1225 755" class="line"/>
+
+  <path d="M170 511 C280 585 610 618 772 688" class="eventLine"/>
+  <path d="M370 511 C450 585 625 620 772 688" class="eventLine"/>
+  <path d="M568 511 C620 585 700 620 772 688" class="eventLine"/>
+  <path d="M937 650 C900 612 760 558 651 494" class="eventLine"/>
+  <path d="M937 650 C780 612 500 558 457 494" class="eventLine"/>
+  <path d="M937 650 C1010 593 1090 552 1133 511" class="eventLine"/>
+  <path d="M937 650 C1040 540 1138 420 1233 347" class="eventLine"/>
+
+  <path d="M228 755 C360 710 485 555 568 511" class="dashLine"/>
+  <path d="M228 755 C402 708 650 555 765 511" class="dashLine"/>
+  <path d="M228 755 C520 715 910 555 1133 511" class="dashLine"/>
+
+  <rect x="1050" y="84" width="278" height="104" fill="#ffffff" stroke="#d9c9ad" rx="20" filter="url(#shadow)"/>
+  <text x="1080" y="122" class="nodeTitle">Patrones clave</text>
+  <text x="1080" y="148" class="smallText">Clean + Hexagonal</text>
+  <text x="1080" y="170" class="smallText">Saga + Outbox + Idempotencia</text>
+</svg>

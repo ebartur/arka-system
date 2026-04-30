@@ -1,19 +1,17 @@
-# Arka System — Documentación (docs)
+# Documentacion Publica
 
-Esta carpeta reúne la documentación del proyecto **Arka** para avanzar rápido, mantener consistencia y **lucirte en la exposición**.
+Esta carpeta contiene documentacion presentable del proyecto Arka System. Se excluyen guiones internos de estudio, archivos `PANEL_*` y el sitio Quarto local.
 
-## Contenido
-- **01-contexto-y-backlog.md** — Problema de negocio + HU1..HU8 (prioridad y criterios).
-- **02-arquitectura-alto-nivel.md** — Arquitectura recomendada (microservicios + EDA + Keycloak + Gateway).
-- **03-seguridad-keycloak-federacion.md** — Federated Identities (broker) + roles + claim `roles`.
-- **04-api-gateway-auth.md** — Gateway como escudo: JWT, roles por ruta, allowlist, header injection.
-- **05-eventos-eda-saga.md** — Eventos, saga, idempotencia y outbox (preparado para Kafka).
-- **06-plan-implementacion-core.md** — Plan por fases (core primero).
-- **07-dev-local-runbook.md** — Docker/Compose, comandos útiles, troubleshooting.
-- **08-workflow-git-hooks-scripts.md** — Hooks + scripts para acelerar (sin secretos).
-- **09-glosario-eventos.md** — Eventos sugeridos por dominio.
+## Indice
 
-## Diagrama
-- `docs/assets/arka-architecture-diagram.png`
+- [Arquitectura C4](architecture-c4.md)
+- [Seguridad](security.md)
+- [Portfolio, calidad y CI](portfolio-calidad-ci.md)
+- [LinkedIn y entrevistas](linkedin-entrevistas.md)
+- [Capturas para portfolio](capturas-portfolio.md)
+- [Publicacion en GitHub y LinkedIn](publicacion-github-linkedin.md)
+- [ADRs](adr/)
 
-Generado: 2026-03-26
+## Uso recomendado
+
+Para revisar el proyecto como portfolio, empieza por `README.md`, luego abre `README_LINKEDIN.md` y finalmente consulta los ADRs para ver decisiones tecnicas.

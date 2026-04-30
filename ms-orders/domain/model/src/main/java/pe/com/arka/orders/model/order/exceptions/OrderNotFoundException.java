@@ -1,8 +1,8 @@
 package pe.com.arka.orders.model.order.exceptions;
 
-public class OrderNotFoundException extends RuntimeException {
+public class OrderNotFoundException extends DomainException {
 
     public OrderNotFoundException(String orderId) {
-        super("La orden " + orderId + " no existe");
+        super("ORDER_NOT_FOUND", ErrorCategory.NOT_FOUND, "La orden " + orderId + " no existe");
     }
 }

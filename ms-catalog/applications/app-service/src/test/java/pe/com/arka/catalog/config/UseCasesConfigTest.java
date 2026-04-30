@@ -1,10 +1,15 @@
 package pe.com.arka.catalog.config;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import pe.com.arka.catalog.model.product.gateways.ProductRegistrationGateway;
+import pe.com.arka.catalog.model.product.gateways.ProductRepository;
+import pe.com.arka.catalog.usecase.product.RegisterProductUseCase;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UseCasesConfigTest {
@@ -12,17 +17,8 @@ class UseCasesConfigTest {
     @Test
     void testUseCaseBeansExist() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(TestConfig.class)) {
-            String[] beanNames = context.getBeanDefinitionNames();
-
-            boolean useCaseBeanFound = false;
-            for (String beanName : beanNames) {
-                if (beanName.endsWith("UseCase")) {
-                    useCaseBeanFound = true;
-                    break;
-                }
-            }
-
-            assertTrue(useCaseBeanFound, "No beans ending with 'Use Case' were found");
+            assertTrue(context.containsBean("registerProductUseCase"), "RegisterProductUseCase bean was not found");
+            assertTrue(context.getBean(RegisterProductUseCase.class) instanceof RegisterProductUseCase);
         }
     }
 
@@ -31,14 +27,13 @@ class UseCasesConfigTest {
     static class TestConfig {
 
         @Bean
-        public MyUseCase myUseCase() {
-            return new MyUseCase();
+        public ProductRepository productRepository() {
+            return Mockito.mock(ProductRepository.class);
         }
-    }
 
-    static class MyUseCase {
-        public String execute() {
-            return "MyUseCase Test";
+        @Bean
+        public ProductRegistrationGateway productRegistrationGateway() {
+            return Mockito.mock(ProductRegistrationGateway.class);
         }
     }
 }

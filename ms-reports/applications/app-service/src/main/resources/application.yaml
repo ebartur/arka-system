@@ -33,8 +33,10 @@ reports:
     s3:
       enabled: ${REPORTS_EXPORT_S3_ENABLED:false}
       bucket: ${REPORTS_EXPORT_S3_BUCKET:arka-reports-exports}
-      endpoint: ${REPORTS_EXPORT_S3_ENDPOINT:http://localhost:4566}
+      endpoint: ${REPORTS_EXPORT_S3_ENDPOINT:}
       region: ${REPORTS_EXPORT_S3_REGION:us-east-1}
       access-key: ${AWS_ACCESS_KEY_ID:test}
       secret-key: ${AWS_SECRET_ACCESS_KEY:test}
       path-style-access: ${REPORTS_EXPORT_S3_PATH_STYLE:true}
+      viewer-base-url: ${REPORTS_EXPORT_S3_VIEWER_BASE_URL:http://localhost:8094}
+      presign-duration-minutes: ${REPORTS_EXPORT_S3_PRESIGN_DURATION_MINUTES:30}

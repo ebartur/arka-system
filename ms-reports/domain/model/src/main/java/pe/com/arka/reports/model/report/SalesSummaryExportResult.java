@@ -6,6 +6,8 @@ public record SalesSummaryExportResult(
         String bucketName,
         String objectKey,
         String location,
+        String downloadUrl,
+        String viewerUrl,
         Instant exportedAt
 ) {
 }

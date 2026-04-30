@@ -7,6 +7,7 @@ import pe.com.arka.inventory.model.inventory.Product;
 import pe.com.arka.inventory.model.inventory.StockAdjustmentResult;
 import pe.com.arka.inventory.model.inventory.StockMovementType;
 import pe.com.arka.inventory.model.inventory.exceptions.InsufficientStockException;
+import pe.com.arka.inventory.model.inventory.exceptions.ProductNotFoundException;
 import pe.com.arka.inventory.usecase.inventory.AdjustProductStockUseCase;
 import pe.com.arka.inventory.usecase.inventory.GetProductByIdUseCase;
 import org.springframework.http.MediaType;
@@ -122,6 +123,22 @@ class ApiRestTest {
                 .exchange()
                 .expectStatus().isEqualTo(409)
                 .expectBody()
-                .jsonPath("$.code").isEqualTo("INSUFFICIENT_STOCK");
+                .jsonPath("$.code").isEqualTo("INSUFFICIENT_STOCK")
+                .jsonPath("$.path").isEqualTo("/api/v1/inventory/products/prod-1/stock");
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenProductDoesNotExist() {
+        when(getProductByIdUseCase.execute("prod-missing"))
+                .thenReturn(Mono.error(new ProductNotFoundException("prod-missing")));
+
+        webTestClient.get()
+                .uri("/api/v1/inventory/products/prod-missing")
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectBody()
+                .jsonPath("$.code").isEqualTo("PRODUCT_NOT_FOUND")
+                .jsonPath("$.path").isEqualTo("/api/v1/inventory/products/prod-missing");
     }
 }

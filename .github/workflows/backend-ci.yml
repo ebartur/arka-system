@@ -9,9 +9,18 @@ on:
       - "feat/**"
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-test:
+  quality-gates:
+    name: ${{ matrix.service }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -43,8 +52,27 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run tests and compile app-service
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run tests, JaCoCo and PIT
         run: ./gradlew --no-daemon test :app-service:compileJava
+
+      - name: Summarize quality artifacts
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.service }}"
+            echo ""
+            echo "- Gradle tests executed."
+            echo "- JaCoCo and PIT reports are uploaded when generated."
+            echo ""
+            echo "Test reports:"
+            find . -path "*/build/reports/tests/test/index.html" -print | sed 's#^\./#- #'
+            echo ""
+            echo "PIT reports:"
+            find . -path "*/build/reports/pitest/index.html" -print | sed 's#^\./#- #'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload reports
         if: always()
