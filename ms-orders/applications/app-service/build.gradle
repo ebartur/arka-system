@@ -12,7 +12,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
     implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
     implementation 'io.cloudevents:cloudevents-core:4.0.1'
-    implementation 'org.reactivecommons:async-kafka-starter:7.0.5'
+    implementation 'org.reactivecommons:async-kafka-starter:7.1.0'
     runtimeOnly('org.springframework.boot:spring-boot-devtools')
     testImplementation 'com.tngtech.archunit:archunit:1.4.1'
     testImplementation 'tools.jackson.core:jackson-databind'
