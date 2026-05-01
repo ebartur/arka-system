@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8092}
+
+spring:
+  application:
+    name: "ms-notifications"
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/arka_notifications?replicaSet=rs0}
+      database: ${MONGO_DATABASE:arka_notifications}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      group-id: ${KAFKA_CONSUMER_GROUP:${spring.application.name}}
+
+reactive:
+  commons:
+    kafka:
+      app:
+        enabled: true
+        app-name: ${spring.application.name}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+notifications:
+  low-stock-recipient: ${NOTIFICATIONS_LOW_STOCK_RECIPIENT:+51999999999}
+  low-stock-channel: ${NOTIFICATIONS_LOW_STOCK_CHANNEL:SMS}

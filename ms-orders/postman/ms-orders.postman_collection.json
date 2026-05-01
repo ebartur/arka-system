@@ -1,0 +1,357 @@
+{
+  "info": {
+    "name": "Arka ms-orders",
+    "_postman_id": "1b0e3ef2-6770-4be1-9d41-arka-orders",
+    "description": "Pruebas de HU4 y HU5 para ms-orders, incluyendo flujo event-driven con ms-inventory y consultas de historial.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": "warehouse1@arka.com"
+    },
+    {
+      "key": "reference",
+      "value": "CART-1001"
+    },
+    {
+      "key": "page",
+      "value": "0"
+    },
+    {
+      "key": "size",
+      "value": "10"
+    },
+    {
+      "key": "productId1",
+      "value": ""
+    },
+    {
+      "key": "productId2",
+      "value": ""
+    },
+    {
+      "key": "sku1",
+      "value": "KB-MECH-001"
+    },
+    {
+      "key": "sku2",
+      "value": "MS-WIRE-002"
+    },
+    {
+      "key": "productName1",
+      "value": "Teclado Mecanico RGB"
+    },
+    {
+      "key": "productName2",
+      "value": "Mouse Inalambrico Pro"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU5 - Get My Orders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const body = pm.response.json();",
+              "  if (body.orders && body.orders.length > 0 && body.orders[0].orderId) {",
+              "    pm.collectionVariables.set('orderId', body.orders[0].orderId);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-User-Email",
+            "value": "{{userEmail}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders/me?page={{page}}&size={{size}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "orders",
+            "me"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "{{page}}"
+            },
+            {
+              "key": "size",
+              "value": "{{size}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU5 - Get My Order Detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-User-Email",
+            "value": "{{userEmail}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders/me/{{orderId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "orders",
+            "me",
+            "{{orderId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU4 - Create Order Success (Event Driven)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Create order success 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('Order starts PENDING', function () { pm.expect(body.status).to.eql('PENDING'); });",
+              "if (body.orderId) pm.collectionVariables.set('orderId', body.orderId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-User-Email",
+            "value": "{{userEmail}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"cust-1\",\n  \"customerEmail\": \"warehouse1@arka.com\",\n  \"reference\": \"{{reference}}-OK\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_ok_visa\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId1}}\",\n      \"sku\": \"{{sku1}}\",\n      \"productName\": \"{{productName1}}\",\n      \"quantity\": 2,\n      \"unitPrice\": 189000.00\n    },\n    {\n      \"productId\": \"{{productId2}}\",\n      \"sku\": \"{{sku2}}\",\n      \"productName\": \"{{productName2}}\",\n      \"quantity\": 1,\n      \"unitPrice\": 95000.00\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU4 - Create Order Insufficient Stock (Event Driven)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Create overstock order 201', function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test('Order starts PENDING', function () { pm.expect(body.status).to.eql('PENDING'); });",
+              "if (body.orderId) pm.collectionVariables.set('orderId', body.orderId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-User-Email",
+            "value": "{{userEmail}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"cust-1\",\n  \"customerEmail\": \"warehouse1@arka.com\",\n  \"reference\": \"{{reference}}-FAIL\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_ok_master\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId1}}\",\n      \"sku\": \"{{sku1}}\",\n      \"productName\": \"{{productName1}}\",\n      \"quantity\": 999,\n      \"unitPrice\": 189000.00\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU4 - Confirm Order via Internal StockReserved",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders/internal/{{orderId}}/stock-reserved",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "orders",
+            "internal",
+            "{{orderId}}",
+            "stock-reserved"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU4 - Cancel Order via Internal StockRejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"INSUFFICIENT_STOCK\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders/internal/{{orderId}}/stock-rejected",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "orders",
+            "internal",
+            "{{orderId}}",
+            "stock-rejected"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU4 - Create Order Validation Error",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"cust-1\",\n  \"customerEmail\": \"warehouse1@arka.com\",\n  \"reference\": \"CART-EMPTY\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_ok_visa\",\n  \"items\": []\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

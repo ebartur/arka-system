@@ -1,0 +1,448 @@
+{
+  "info": {
+    "_postman_id": "8f9f6d2a-0f16-4a86-8e8e-arka-demo-integral",
+    "name": "Arka Demo Integral",
+    "description": "Demo integral de la plataforma: gateway, catalog, cart, orders, payment, notifications y reports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayBaseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "cartBaseUrl",
+      "value": "http://localhost:8093"
+    },
+    {
+      "key": "reportsBaseUrl",
+      "value": "http://localhost:8094"
+    },
+    {
+      "key": "ordersBaseUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "paymentBaseUrl",
+      "value": "http://localhost:8087"
+    },
+    {
+      "key": "tokenUrl",
+      "value": "http://localhost:8086/realms/arka/protocol/openid-connect/token"
+    },
+    {
+      "key": "clientId",
+      "value": "arka-gateway"
+    },
+    {
+      "key": "clientSecret",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": "admin@arka.com"
+    },
+    {
+      "key": "password",
+      "value": "admin123"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "productSku",
+      "value": "SKU-INTEGRAL-{{$timestamp}}"
+    },
+    {
+      "key": "productName",
+      "value": "Producto Integral Demo"
+    },
+    {
+      "key": "productPrice",
+      "value": "95000.00"
+    },
+    {
+      "key": "cartCustomerId",
+      "value": "cust-int-1"
+    },
+    {
+      "key": "cartCustomerEmail",
+      "value": "warehouse1@arka.com"
+    },
+    {
+      "key": "orderOkReference",
+      "value": "INTEGRAL-6001"
+    },
+    {
+      "key": "orderRefundReference",
+      "value": "INTEGRAL-6002"
+    }
+  ],
+  "item": [
+    {
+      "name": "Gateway Auth",
+      "item": [
+        {
+          "name": "Get Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.access_token) {",
+                  "    pm.collectionVariables.set('access_token', json.access_token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{clientSecret}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{tokenUrl}}",
+              "host": [
+                "{{tokenUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Catalog Ping via Gateway",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/v1/catalog/ping",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "ping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product via Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.id) pm.collectionVariables.set('productId', json.id);",
+                  "  if (json.sku) pm.collectionVariables.set('productSku', json.sku);",
+                  "  if (json.name) pm.collectionVariables.set('productName', json.name);",
+                  "  if (json.price) pm.collectionVariables.set('productPrice', json.price);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{productSku}}\",\n  \"name\": \"{{productName}}\",\n  \"description\": \"Producto creado para la demo integral\",\n  \"price\": {{productPrice}},\n  \"stock\": 25\n}"
+            },
+            "url": {
+              "raw": "{{gatewayBaseUrl}}/api/v1/catalog/products",
+              "host": [
+                "{{gatewayBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cart + Notification",
+      "item": [
+        {
+          "name": "Add Item To Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{cartCustomerId}}\",\n  \"customerEmail\": \"{{cartCustomerEmail}}\",\n  \"productId\": \"{{productId}}\",\n  \"sku\": \"{{productSku}}\",\n  \"productName\": \"{{productName}}\",\n  \"quantity\": 1,\n  \"unitPrice\": {{productPrice}}\n}"
+            },
+            "url": {
+              "raw": "{{cartBaseUrl}}/api/v1/cart/items",
+              "host": [
+                "{{cartBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger Cart Abandonment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{cartBaseUrl}}/api/v1/cart/abandonment/check?minutes=0",
+              "host": [
+                "{{cartBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "abandonment",
+                "check"
+              ],
+              "query": [
+                {
+                  "key": "minutes",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders + Payment Happy Path",
+      "item": [
+        {
+          "name": "Create Paid Order OK",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"cust-int-2\",\n  \"customerEmail\": \"pagos@arka.com\",\n  \"reference\": \"{{orderOkReference}}\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_ok_visa\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"sku\": \"{{productSku}}\",\n      \"productName\": \"{{productName}}\",\n      \"quantity\": 1,\n      \"unitPrice\": {{productPrice}}\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{ordersBaseUrl}}/api/v1/orders",
+              "host": [
+                "{{ordersBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Approved Payment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{paymentBaseUrl}}/api/v1/payment/reference/{{orderOkReference}}",
+              "host": [
+                "{{paymentBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payment",
+                "reference",
+                "{{orderOkReference}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders + Payment Refund Path",
+      "item": [
+        {
+          "name": "Create Paid Order Refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"cust-int-3\",\n  \"customerEmail\": \"pagos@arka.com\",\n  \"reference\": \"{{orderRefundReference}}\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_ok_master\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"sku\": \"{{productSku}}\",\n      \"productName\": \"{{productName}}\",\n      \"quantity\": 999,\n      \"unitPrice\": {{productPrice}}\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{ordersBaseUrl}}/api/v1/orders",
+              "host": [
+                "{{ordersBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Refunded Payment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{paymentBaseUrl}}/api/v1/payment/reference/{{orderRefundReference}}",
+              "host": [
+                "{{paymentBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payment",
+                "reference",
+                "{{orderRefundReference}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Sales Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportsBaseUrl}}/api/v1/reports/sales/summary?from=2026-04-05&to=2026-04-06&zone=America/Lima",
+              "host": [
+                "{{reportsBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "sales",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-04-05"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-04-06"
+                },
+                {
+                  "key": "zone",
+                  "value": "America/Lima"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+server:
+  port: ${SERVER_PORT:8094}
+
+spring:
+  application:
+    name: "ms-reports"
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/arka_reports?replicaSet=rs0}
+      database: ${MONGO_DATABASE:arka_reports}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      group-id: ${KAFKA_CONSUMER_GROUP:${spring.application.name}}
+
+reactive:
+  commons:
+    kafka:
+      app:
+        enabled: true
+        app-name: ${spring.application.name}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+reports:
+  default-zone: ${REPORTS_DEFAULT_ZONE:UTC}
+  export:
+    s3:
+      enabled: ${REPORTS_EXPORT_S3_ENABLED:false}
+      bucket: ${REPORTS_EXPORT_S3_BUCKET:arka-reports-exports}
+      endpoint: ${REPORTS_EXPORT_S3_ENDPOINT:}
+      region: ${REPORTS_EXPORT_S3_REGION:us-east-1}
+      access-key: ${AWS_ACCESS_KEY_ID:test}
+      secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+      path-style-access: ${REPORTS_EXPORT_S3_PATH_STYLE:true}
+      viewer-base-url: ${REPORTS_EXPORT_S3_VIEWER_BASE_URL:http://localhost:8094}
+      presign-duration-minutes: ${REPORTS_EXPORT_S3_PRESIGN_DURATION_MINUTES:30}

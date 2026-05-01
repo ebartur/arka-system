@@ -1,0 +1,51 @@
+﻿server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8086/realms/arka
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: inventory
+              uri: ${INV_URI:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/inventory/**
+            - id: orders
+              uri: ${ORD_URI:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/orders/**
+            - id: payment
+              uri: ${PAY_URI:http://localhost:8087}
+              predicates:
+                - Path=/api/v1/payment/**
+            - id: catalog
+              uri: ${CAT_URI:http://localhost:8091}
+              predicates:
+                - Path=/api/v1/catalog/**
+            - id: cart
+              uri: ${CART_URI:http://localhost:8093}
+              predicates:
+                - Path=/api/v1/cart/**
+            - id: reports
+              uri: ${REP_URI:http://localhost:8094}
+              predicates:
+                - Path=/api/v1/reports/**
+
+arka:
+  security:
+    allowed-domains:
+      - cliente1.com
+      - arka.com
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,prometheus

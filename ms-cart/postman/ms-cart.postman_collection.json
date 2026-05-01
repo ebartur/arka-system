@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "Arka ms-cart",
+    "_postman_id": "7f7f0d6d-91a0-4f0d-8f0a-arka-cart",
+    "description": "Pruebas de HU8 para ms-cart, incluyendo CRUD basico del carrito y trigger tecnico de abandono.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8093"
+    },
+    {
+      "key": "customerId",
+      "value": "cust-1"
+    },
+    {
+      "key": "customerEmail",
+      "value": "warehouse1@arka.com"
+    },
+    {
+      "key": "productId",
+      "value": "bde27574-6fe9-4640-a89a-8027b7935c98"
+    },
+    {
+      "key": "sku",
+      "value": "MS-WIRE-002"
+    },
+    {
+      "key": "productName",
+      "value": "Mouse Inalambrico Pro"
+    },
+    {
+      "key": "quantity",
+      "value": "2"
+    },
+    {
+      "key": "unitPrice",
+      "value": "95000.00"
+    },
+    {
+      "key": "minutes",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU8 - Add Item To Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"customerEmail\": \"{{customerEmail}}\",\n  \"productId\": \"{{productId}}\",\n  \"sku\": \"{{sku}}\",\n  \"productName\": \"{{productName}}\",\n  \"quantity\": {{quantity}},\n  \"unitPrice\": {{unitPrice}}\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cart/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cart",
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU8 - Get Active Cart",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cart/{{customerId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cart",
+            "{{customerId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU8 - Remove Cart Item",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cart/{{customerId}}/items/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cart",
+            "{{customerId}}",
+            "items",
+            "{{productId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU8 - Trigger Cart Abandonment Check",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cart/abandonment/check?minutes={{minutes}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cart",
+            "abandonment",
+            "check"
+          ],
+          "query": [
+            {
+              "key": "minutes",
+              "value": "{{minutes}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

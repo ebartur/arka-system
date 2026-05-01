@@ -1,0 +1,1341 @@
+{
+    "info":  {
+                 "_postman_id":  "4ef7bdf7-3e0f-4c52-9a4c-arka-smoke-checkpoints",
+                 "name":  "Arka Smoke Final por Checkpoints",
+                 "description":  "Coleccion pensada para ejecutar la demo final del proyecto por checkpoints A-F: seguridad, catalogo, carrito, orden feliz, orden compensada, rechazo temprano y reportes.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "gatewayBaseUrl",
+                         "value":  "http://localhost:8085"
+                     },
+                     {
+                         "key":  "catalogBaseUrl",
+                         "value":  "http://localhost:8091"
+                     },
+                     {
+                         "key":  "inventoryBaseUrl",
+                         "value":  "http://localhost:8083"
+                     },
+                     {
+                         "key":  "ordersBaseUrl",
+                         "value":  "http://localhost:8084"
+                     },
+                     {
+                         "key":  "paymentBaseUrl",
+                         "value":  "http://localhost:8087"
+                     },
+                     {
+                         "key":  "cartBaseUrl",
+                         "value":  "http://localhost:8093"
+                     },
+                     {
+                         "key":  "reportsBaseUrl",
+                         "value":  "http://localhost:8094"
+                     },
+                     {
+                         "key":  "tokenUrl",
+                         "value":  "http://localhost:8086/realms/arka/protocol/openid-connect/token"
+                     },
+                     {
+                         "key":  "clientId",
+                         "value":  "arka-test-client"
+                     },
+                     {
+                         "key":  "username",
+                         "value":  "tester"
+                     },
+                     {
+                         "key":  "password",
+                         "value":  "ArkaLocal123!"
+                     },
+                     {
+                         "key":  "access_token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "access_token_expires_at_ms",
+                         "value":  "0"
+                     },
+                     {
+                         "key":  "viewerUsername",
+                         "value":  "viewer"
+                     },
+                     {
+                         "key":  "viewerPassword",
+                         "value":  "ArkaLocal123!"
+                     },
+                     {
+                         "key":  "viewer_access_token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "viewer_access_token_expires_at_ms",
+                         "value":  "0"
+                     },
+                     {
+                         "key":  "productId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "productSku",
+                         "value":  "SKU-SMOKE-{{$timestamp}}"
+                     },
+                     {
+                         "key":  "productName",
+                         "value":  "Producto Smoke Final"
+                     },
+                     {
+                         "key":  "productPrice",
+                         "value":  "95000.00"
+                     },
+                     {
+                         "key":  "cartId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "cartCustomerId",
+                         "value":  "cust-int-1"
+                     },
+                     {
+                         "key":  "cartCustomerEmail",
+                         "value":  "warehouse1@arka.com"
+                     },
+                     {
+                         "key":  "productInitialStock",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "orderUserEmail",
+                         "value":  "tester@arka.com"
+                     },
+                     {
+                         "key":  "orderOkId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "orderRefundId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "orderOkReference",
+                         "value":  "INTEGRAL-OK-{{$timestamp}}"
+                     },
+                     {
+                         "key":  "orderRefundReference",
+                         "value":  "INTEGRAL-RF-{{$timestamp}}"
+                     },
+                     {
+                         "key":  "orderRejectedReference",
+                         "value":  "INTEGRAL-RJ-{{$timestamp}}"
+                     },
+                     {
+                         "key":  "reportsFromDate",
+                         "value":  "2026-04-16"
+                     },
+                     {
+                         "key":  "reportsToDate",
+                         "value":  "2026-04-16"
+                     },
+                     {
+                         "key":  "reportsZone",
+                         "value":  "America/Lima"
+                     }
+                 ],
+    "event":  [
+                  {
+                      "listen":  "prerequest",
+                      "script":  {
+                                     "type":  "text/javascript",
+                                     "exec":  [
+                                                  "const auth = pm.request && pm.request.auth;",
+                                                  "if (!auth || auth.type !== 'bearer') { return; }",
+                                                  "const bearer = auth.bearer || [];",
+                                                  "const tokenEntry = bearer.find(item => item.key === 'token');",
+                                                  "const tokenTemplate = tokenEntry ? tokenEntry.value : '';",
+                                                  "if (tokenTemplate !== '{{access_token}}' && tokenTemplate !== '{{viewer_access_token}}') { return; }",
+                                                  "const isViewer = tokenTemplate === '{{viewer_access_token}}';",
+                                                  "const tokenVar = isViewer ? 'viewer_access_token' : 'access_token';",
+                                                  "const expiresVar = isViewer ? 'viewer_access_token_expires_at_ms' : 'access_token_expires_at_ms';",
+                                                  "const usernameVar = isViewer ? 'viewerUsername' : 'username';",
+                                                  "const passwordVar = isViewer ? 'viewerPassword' : 'password';",
+                                                  "const currentToken = pm.collectionVariables.get(tokenVar);",
+                                                  "const expiresAt = Number(pm.collectionVariables.get(expiresVar) || '0');",
+                                                  "const now = Date.now();",
+                                                  "const skewMs = 30000;",
+                                                  "if (currentToken && expiresAt && now + skewMs < expiresAt) { return; }",
+                                                  "pm.sendRequest({",
+                                                  "  url: pm.collectionVariables.get('tokenUrl'),",
+                                                  "  method: 'POST',",
+                                                  "  header: { 'Content-Type': 'application/x-www-form-urlencoded' },",
+                                                  "  body: {",
+                                                  "    mode: 'urlencoded',",
+                                                  "    urlencoded: [",
+                                                  "      { key: 'grant_type', value: 'password' },",
+                                                  "      { key: 'client_id', value: pm.collectionVariables.get('clientId') },",
+                                                  "      { key: 'username', value: pm.collectionVariables.get(usernameVar) },",
+                                                  "      { key: 'password', value: pm.collectionVariables.get(passwordVar) }",
+                                                  "    ]",
+                                                  "  }",
+                                                  "}, function (err, res) {",
+                                                  "  if (err) { throw new Error('No se pudo obtener token automatico: ' + err); }",
+                                                  "  if (!res || res.code !== 200) { throw new Error('No se pudo obtener token automatico. HTTP ' + (res ? res.code : 'sin respuesta')); }",
+                                                  "  const json = res.json();",
+                                                  "  if (!json.access_token) { throw new Error('La respuesta del token no trajo access_token'); }",
+                                                  "  const expiresInSec = Number(json.expires_in || 300);",
+                                                  "  pm.collectionVariables.set(tokenVar, json.access_token);",
+                                                  "  pm.collectionVariables.set(expiresVar, String(Date.now() + Math.max(expiresInSec - 30, 0) * 1000));",
+                                                  "});"
+                                              ]
+                                 }
+                  }
+              ],
+    "item":  [
+                 {
+                     "name":  "Checkpoint A - Seguridad + Gateway + Catalogo",
+                     "item":  [
+                                  {
+                                      "name":  "Health Gateway",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Gateway health 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Gateway UP\u0027, function () { pm.expect(pm.response.json().status).to.eql(\u0027UP\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/actuator/health",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "actuator",
+                                                                               "health"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Catalog Ping sin token",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Sin token responde 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/catalog/ping",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "catalog",
+                                                                               "ping"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Token",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                        "exec":  [
+                                                                                     "pm.test(\u0027Token 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                     "const json = pm.response.json();",
+                                                                                     "pm.test(\u0027Trae access_token\u0027, function () { pm.expect(json.access_token).to.be.a(\u0027string\u0027).and.not.empty; });",
+                                                                                     "pm.collectionVariables.set(\u0027access_token\u0027, json.access_token);",
+                                                                                     "pm.collectionVariables.set(\u0027access_token_expires_at_ms\u0027, String(Date.now() + Math.max(Number(json.expires_in || 300) - 30, 0) * 1000));"
+                                                                                 ]
+                                                                    }
+                                                     }
+                                                 ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "urlencoded",
+                                                                   "urlencoded":  [
+                                                                                      {
+                                                                                          "key":  "grant_type",
+                                                                                          "value":  "password",
+                                                                                          "type":  "text"
+                                                                                      },
+                                                                                      {
+                                                                                          "key":  "client_id",
+                                                                                          "value":  "{{clientId}}",
+                                                                                          "type":  "text"
+                                                                                      },
+                                                                                      {
+                                                                                          "key":  "username",
+                                                                                          "value":  "{{username}}",
+                                                                                          "type":  "text"
+                                                                                      },
+                                                                                      {
+                                                                                          "key":  "password",
+                                                                                          "value":  "{{password}}",
+                                                                                          "type":  "text"
+                                                                                      }
+                                                                                  ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{tokenUrl}}",
+                                                                  "host":  [
+                                                                               "{{tokenUrl}}"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Catalog Ping con token",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Ping autorizado 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Responde ms-catalog OK\u0027, function () { pm.expect(pm.response.text()).to.include(\u0027ms-catalog OK\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{access_token}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/catalog/ping",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "catalog",
+                                                                               "ping"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Viewer Token",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                        "exec":  [
+                                                                                     "pm.test(\u0027Viewer token 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                     "const json = pm.response.json();",
+                                                                                     "pm.test(\u0027Trae viewer access_token\u0027, function () { pm.expect(json.access_token).to.be.a(\u0027string\u0027).and.not.empty; });",
+                                                                                     "pm.collectionVariables.set(\u0027viewer_access_token\u0027, json.access_token);",
+                                                                                     "pm.collectionVariables.set(\u0027viewer_access_token_expires_at_ms\u0027, String(Date.now() + Math.max(Number(json.expires_in || 300) - 30, 0) * 1000));"
+                                                                                 ]
+                                                                    }
+                                                     }
+                                                 ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "urlencoded",
+                                                                   "urlencoded":  [
+                                                                                      {
+                                                                                          "key":  "grant_type",
+                                                                                          "value":  "password",
+                                                                                          "type":  "text"
+                                                                                      },
+                                                                                      {
+                                                                                          "key":  "client_id",
+                                                                                          "value":  "{{clientId}}",
+                                                                                          "type":  "text"
+                                                                                      },
+                                                                                      {
+                                                                                          "key":  "username",
+                                                                                          "value":  "{{viewerUsername}}",
+                                                                                          "type":  "text"
+                                                                                      },
+                                                                                      {
+                                                                                          "key":  "password",
+                                                                                          "value":  "{{viewerPassword}}",
+                                                                                          "type":  "text"
+                                                                                      }
+                                                                                  ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{tokenUrl}}",
+                                                                  "host":  [
+                                                                               "{{tokenUrl}}"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Catalog Ping con token valido pero sin rol suficiente",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Sin rol suficiente responde 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{viewer_access_token}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/catalog/ping",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "catalog",
+                                                                               "ping"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create Product via Gateway",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Alta producto 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Producto tiene id\u0027, function () { pm.expect(json.id).to.be.a(\u0027string\u0027).and.not.empty; });",
+                                                                                    "pm.collectionVariables.set(\u0027productId\u0027, json.id);",
+                                                                                    "pm.collectionVariables.set(\u0027productSku\u0027, json.sku);",
+                                                                                    "pm.collectionVariables.set(\u0027productName\u0027, json.name);",
+                                                                                    "pm.collectionVariables.set(\u0027productPrice\u0027, String(json.price));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{access_token}}",
+                                                                                      "type":  "string"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"sku\": \"{{productSku}}\",\n  \"name\": \"{{productName}}\",\n  \"description\": \"Producto creado por gateway para el smoke final\",\n  \"price\": {{productPrice}},\n  \"stock\": 25\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/catalog/products",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "catalog",
+                                                                               "products"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Product In Inventory By Id",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Consulta inventory 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Id coincide\u0027, function () { pm.expect(json.id).to.eql(pm.collectionVariables.get(\u0027productId\u0027)); });",
+                                                                                    "pm.test(\u0027SKU coincide\u0027, function () { pm.expect(json.sku).to.eql(pm.collectionVariables.get(\u0027productSku\u0027)); });",
+                                                                                    "pm.test(\u0027Nombre coincide\u0027, function () { pm.expect(json.name).to.eql(pm.collectionVariables.get(\u0027productName\u0027)); });",
+                                                                                    "pm.test(\u0027Stock inicial 25\u0027, function () { pm.expect(json.stock).to.eql(25); });",
+                                                                                    "pm.collectionVariables.set(\u0027productInitialStock\u0027, String(json.stock));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/inventory/products/{{productId}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "inventory",
+                                                                               "products",
+                                                                               "{{productId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Checkpoint B - Cart + Notifications",
+                     "item":  [
+                                  {
+                                      "name":  "Add Item To Cart",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Carrito creado/actualizado 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Carrito queda ACTIVE\u0027, function () { pm.expect(json.status).to.eql(\u0027ACTIVE\u0027); });",
+                                                                                    "pm.test(\u0027Carrito tiene cartId\u0027, function () { pm.expect(json.cartId).to.be.a(\u0027string\u0027).and.not.empty; });",
+                                                                                    "if (json.cartId) pm.collectionVariables.set(\u0027cartId\u0027, json.cartId);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"customerId\": \"{{cartCustomerId}}\",\n  \"customerEmail\": \"{{cartCustomerEmail}}\",\n  \"productId\": \"{{productId}}\",\n  \"sku\": \"{{productSku}}\",\n  \"productName\": \"{{productName}}\",\n  \"quantity\": 1,\n  \"unitPrice\": {{productPrice}}\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/cart/items",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "cart",
+                                                                               "items"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Trigger Cart Abandonment",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Abandonment check 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Procesa al menos un carrito\u0027, function () { pm.expect(json.processedCount).to.be.at.least(1); });",
+                                                                                    "pm.test(\u0027El primer carrito queda ABANDONED\u0027, function () { pm.expect(json.carts[0].status).to.eql(\u0027ABANDONED\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/cart/abandonment/check?minutes=0",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "cart",
+                                                                               "abandonment",
+                                                                               "check"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "minutes",
+                                                                                    "value":  "0"
+                                                                                }
+                                                                            ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Checkpoint C - Orden feliz",
+                     "item":  [
+                                  {
+                                      "name":  "Create Order OK",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "const ref = pm.variables.replaceIn(\u0027INTEGRAL-OK-{{$timestamp}}\u0027);",
+                                                                                    "pm.collectionVariables.set(\u0027orderOkReference\u0027, ref);"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Orden creada 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Orden nace PENDING\u0027, function () { pm.expect(json.status).to.eql(\u0027PENDING\u0027); });",
+                                                                                    "pm.test(\u0027Orden trae orderId\u0027, function () { pm.expect(json.orderId).to.be.a(\u0027string\u0027).and.not.empty; });",
+                                                                                    "pm.collectionVariables.set(\u0027orderOkId\u0027, json.orderId);",
+                                                                                    "pm.collectionVariables.set(\u0027orderOkReference\u0027, json.reference);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-User-Email",
+                                                                         "value":  "{{orderUserEmail}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"customerId\": \"cust-int-2\",\n  \"customerEmail\": \"{{orderUserEmail}}\",\n  \"reference\": \"{{orderOkReference}}\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_ok_visa\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"sku\": \"{{productSku}}\",\n      \"productName\": \"{{productName}}\",\n      \"quantity\": 1,\n      \"unitPrice\": {{productPrice}}\n    }\n  ]\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/orders",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "orders"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Get Approved Payment",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Consulta pago 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Pago APPROVED\u0027, function () { pm.expect(pm.response.json().status).to.eql(\u0027APPROVED\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/payment/reference/{{orderOkReference}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "payment",
+                                                                               "reference",
+                                                                               "{{orderOkReference}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Get Order OK Detail (esperar 3-5s)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Detalle de orden 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Reference coincide\u0027, function () { pm.expect(json.reference).to.eql(pm.collectionVariables.get(\u0027orderOkReference\u0027)); });",
+                                                                                    "pm.test(\u0027Orden confirmada\u0027, function () { pm.expect(json.status).to.eql(\u0027CONFIRMED\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-User-Email",
+                                                                         "value":  "{{orderUserEmail}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/orders/me/{{orderOkId}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "orders",
+                                                                               "me",
+                                                                               "{{orderOkId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Get Inventory Product After Order OK (esperar 3-5s)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Inventory 200 despues de orden\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Producto coincide\u0027, function () { pm.expect(json.id).to.eql(pm.collectionVariables.get(\u0027productId\u0027)); });",
+                                                                                    "const initialStock = Number(pm.collectionVariables.get(\u0027productInitialStock\u0027));",
+                                                                                    "if (!Number.isNaN(initialStock)) {",
+                                                                                    "  pm.test(\u0027Stock disminuye en 1\u0027, function () { pm.expect(json.stock).to.eql(initialStock - 1); });",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/inventory/products/{{productId}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "inventory",
+                                                                               "products",
+                                                                               "{{productId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Checkpoint D - Orden compensada",
+                     "item":  [
+                                  {
+                                      "name":  "Create Order Refund",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "const ref = pm.variables.replaceIn(\u0027INTEGRAL-RF-{{$timestamp}}\u0027);",
+                                                                                    "pm.collectionVariables.set(\u0027orderRefundReference\u0027, ref);"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Orden compensable creada 201\u0027, function () { pm.response.to.have.status(201); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Orden nace PENDING\u0027, function () { pm.expect(json.status).to.eql(\u0027PENDING\u0027); });",
+                                                                                    "pm.test(\u0027Orden compensable trae orderId\u0027, function () { pm.expect(json.orderId).to.be.a(\u0027string\u0027).and.not.empty; });",
+                                                                                    "pm.collectionVariables.set(\u0027orderRefundId\u0027, json.orderId);",
+                                                                                    "pm.collectionVariables.set(\u0027orderRefundReference\u0027, json.reference);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"customerId\": \"cust-int-3\",\n  \"customerEmail\": \"{{orderUserEmail}}\",\n  \"reference\": \"{{orderRefundReference}}\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_ok_master\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"sku\": \"{{productSku}}\",\n      \"productName\": \"{{productName}}\",\n      \"quantity\": 999,\n      \"unitPrice\": {{productPrice}}\n    }\n  ]\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/orders",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "orders"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Get Refunded Payment",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Consulta refund 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Pago REFUNDED\u0027, function () { pm.expect(pm.response.json().status).to.eql(\u0027REFUNDED\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/payment/reference/{{orderRefundReference}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "payment",
+                                                                               "reference",
+                                                                               "{{orderRefundReference}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Get Order Refund Detail (esperar 3-5s)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Detalle compensado 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Reference compensada coincide\u0027, function () { pm.expect(json.reference).to.eql(pm.collectionVariables.get(\u0027orderRefundReference\u0027)); });",
+                                                                                    "pm.test(\u0027Orden compensada queda CANCELLED\u0027, function () { pm.expect(json.status).to.eql(\u0027CANCELLED\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-User-Email",
+                                                                         "value":  "{{orderUserEmail}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/orders/me/{{orderRefundId}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "orders",
+                                                                               "me",
+                                                                               "{{orderRefundId}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Checkpoint E - Rechazo temprano de pago",
+                     "item":  [
+                                  {
+                                      "name":  "Create Order Rejected",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "const ref = pm.variables.replaceIn(\u0027INTEGRAL-RJ-{{$timestamp}}\u0027);",
+                                                                                    "pm.collectionVariables.set(\u0027orderRejectedReference\u0027, ref);"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Rechazo de pago devuelve 400\u0027, function () { pm.response.to.have.status(400); });",
+                                                                                    "pm.test(\u0027Mensaje INVALID_ORDER\u0027, function () { pm.expect(pm.response.json().code).to.eql(\u0027INVALID_ORDER\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"customerId\": \"cust-int-4\",\n  \"customerEmail\": \"{{orderUserEmail}}\",\n  \"reference\": \"{{orderRejectedReference}}\",\n  \"paymentMethod\": \"CARD\",\n  \"paymentToken\": \"tok_fail_card\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"sku\": \"{{productSku}}\",\n      \"productName\": \"{{productName}}\",\n      \"quantity\": 1,\n      \"unitPrice\": {{productPrice}}\n    }\n  ]\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/orders",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "orders"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Get Rejected Payment",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Consulta rechazo 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Pago REJECTED\u0027, function () { pm.expect(pm.response.json().status).to.eql(\u0027REJECTED\u0027); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/payment/reference/{{orderRejectedReference}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "payment",
+                                                                               "reference",
+                                                                               "{{orderRejectedReference}}"
+                                                                           ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Checkpoint F - Reportes",
+                     "item":  [
+                                  {
+                                      "name":  "Sales Orders by Day",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Consulta reportes 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/reports/sales/orders?from={{reportsFromDate}}\u0026to={{reportsToDate}}\u0026zone={{reportsZone}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "reports",
+                                                                               "sales",
+                                                                               "orders"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "from",
+                                                                                    "value":  "{{reportsFromDate}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "to",
+                                                                                    "value":  "{{reportsToDate}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "zone",
+                                                                                    "value":  "{{reportsZone}}"
+                                                                                }
+                                                                            ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Sales Summary by Day",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Resumen 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/reports/sales/summary?from={{reportsFromDate}}\u0026to={{reportsToDate}}\u0026zone={{reportsZone}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "reports",
+                                                                               "sales",
+                                                                               "summary"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "from",
+                                                                                    "value":  "{{reportsFromDate}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "to",
+                                                                                    "value":  "{{reportsToDate}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "zone",
+                                                                                    "value":  "{{reportsZone}}"
+                                                                                }
+                                                                            ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  },
+                                  {
+                                      "name":  "Export Sales Summary",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{gatewayBaseUrl}}/api/v1/reports/sales/summary/export?from={{reportsFromDate}}\u0026to={{reportsToDate}}\u0026zone={{reportsZone}}",
+                                                                  "host":  [
+                                                                               "{{gatewayBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "reports",
+                                                                               "sales",
+                                                                               "summary",
+                                                                               "export"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "from",
+                                                                                    "value":  "{{reportsFromDate}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "to",
+                                                                                    "value":  "{{reportsToDate}}"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "zone",
+                                                                                    "value":  "{{reportsZone}}"
+                                                                                }
+                                                                            ]
+                                                              }
+                                                  },
+                                      "auth":  {
+                                                   "type":  "bearer",
+                                                   "bearer":  [
+                                                                  {
+                                                                      "key":  "token",
+                                                                      "value":  "{{access_token}}",
+                                                                      "type":  "string"
+                                                                  }
+                                                              ]
+                                               }
+                                  }
+                              ]
+                 }
+             ]
+}
+

@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "Arka ms-payment",
+    "_postman_id": "b2d8f7f3-8d8e-4a3d-8c2f-arka-payment",
+    "description": "Pruebas del extra ms-payment: charge, refund y consulta por referencia.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8087"
+    },
+    {
+      "key": "reference",
+      "value": "PAY-POSTMAN-1001"
+    },
+    {
+      "key": "customerEmail",
+      "value": "pagos@arka.com"
+    },
+    {
+      "key": "amount",
+      "value": "95000.00"
+    },
+    {
+      "key": "paymentMethod",
+      "value": "CARD"
+    },
+    {
+      "key": "paymentToken",
+      "value": "tok_ok_visa"
+    },
+    {
+      "key": "refundReason",
+      "value": "INSUFFICIENT_STOCK"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Charge Approved",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference}}\",\n  \"customerEmail\": \"{{customerEmail}}\",\n  \"amount\": {{amount}},\n  \"paymentMethod\": \"{{paymentMethod}}\",\n  \"paymentToken\": \"{{paymentToken}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/payment/charges",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payment",
+            "charges"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Payment By Reference",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/payment/reference/{{reference}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payment",
+            "reference",
+            "{{reference}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Refund Payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference}}\",\n  \"reason\": \"{{refundReason}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/payment/refunds",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payment",
+            "refunds"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Charge Rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reference\": \"{{reference}}-FAIL\",\n  \"customerEmail\": \"{{customerEmail}}\",\n  \"amount\": {{amount}},\n  \"paymentMethod\": \"{{paymentMethod}}\",\n  \"paymentToken\": \"tok_fail_card\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/payment/charges",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payment",
+            "charges"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

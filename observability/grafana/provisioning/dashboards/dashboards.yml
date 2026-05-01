@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Arka
+    orgId: 1
+    folder: Arka
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

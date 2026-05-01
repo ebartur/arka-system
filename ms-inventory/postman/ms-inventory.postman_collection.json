@@ -1,0 +1,274 @@
+{
+  "info": {
+    "name": "Arka ms-inventory",
+    "_postman_id": "9d4b2c9d-3cb3-4d4d-8d3b-arka-inventory",
+    "description": "Pruebas manuales para HU2 y HU3 de ms-inventory.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "productId",
+      "value": "b9b2420a-44b4-44c1-b8fb-3964e782b4e4"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Product By Id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventory/products/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inventory",
+            "products",
+            "{{productId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU2 - Adjust Stock Success",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": -2,\n  \"reason\": \"order-reserved\",\n  \"reference\": \"ORD-POSTMAN-1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventory/products/{{productId}}/stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inventory",
+            "products",
+            "{{productId}}",
+            "stock"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU2 - Adjust Stock Insufficient",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": -999,\n  \"reason\": \"order-reserved\",\n  \"reference\": \"ORD-FAIL\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventory/products/{{productId}}/stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inventory",
+            "products",
+            "{{productId}}",
+            "stock"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU3 - Trigger Low Stock Alert",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": -3,\n  \"reason\": \"order-reserved\",\n  \"reference\": \"HU3-LOW-1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventory/products/{{productId}}/stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inventory",
+            "products",
+            "{{productId}}",
+            "stock"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU3 - No Duplicate Low Stock Alert",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": -1,\n  \"reason\": \"order-reserved\",\n  \"reference\": \"HU3-LOW-2\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventory/products/{{productId}}/stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inventory",
+            "products",
+            "{{productId}}",
+            "stock"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU3 - Reset Low Stock Alert Flag",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": 5,\n  \"reason\": \"manual-restock\",\n  \"reference\": \"HU3-RESET-1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventory/products/{{productId}}/stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inventory",
+            "products",
+            "{{productId}}",
+            "stock"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HU3 - Re-Trigger Low Stock Alert",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": -8,\n  \"reason\": \"order-reserved\",\n  \"reference\": \"HU3-LOW-3\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventory/products/{{productId}}/stock",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inventory",
+            "products",
+            "{{productId}}",
+            "stock"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
