@@ -51,7 +51,7 @@ sequenceDiagram
 
 ## Swagger / OpenAPI
 
-Los servicios documentan seguridad como `bearerAuth`. Esto permite mostrar en entrevista que Swagger no se usa solo para "probar endpoints", sino como contrato tecnico:
+Los servicios documentan seguridad como `bearerAuth`. Esto evidencia que Swagger no se usa solo para "probar endpoints", sino como contrato tecnico:
 
 - esquema de seguridad JWT;
 - ejemplos de request/response;

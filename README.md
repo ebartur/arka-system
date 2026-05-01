@@ -13,7 +13,7 @@ El escenario principal es facil de explicar, pero tecnicamente completo: crear p
 
 ## Versiones De README
 
-- [`README_LINKEDIN.md`](README_LINKEDIN.md): version corta de portfolio para compartir en destacados de LinkedIn, con diagrama de alto nivel.
+- [`README_LINKEDIN.md`](README_LINKEDIN.md): version resumida del proyecto, con diagrama de alto nivel y lectura rapida de arquitectura.
 
 ## Por Que Este Proyecto Destaca
 
@@ -21,7 +21,7 @@ El escenario principal es facil de explicar, pero tecnicamente completo: crear p
 - Evita transacciones distribuidas usando saga coreografiada y acciones compensatorias.
 - Mantiene independencia por microservicio con base de datos propia y puertos hexagonales.
 - Incluye contratos API, errores centralizados, pruebas, mutation testing y CI.
-- Esta preparado para explicarse en entrevistas como un caso backend completo, no solo como CRUD.
+- Esta presentado como un caso backend completo, no solo como CRUD.
 
 ## Estado Actual De Calidad
 
@@ -265,16 +265,9 @@ OpenAPI no se usa solo como interfaz Swagger. En este proyecto documenta:
 - Arquitectura C4: [`docs/architecture-c4.md`](docs/architecture-c4.md)
 - Seguridad: [`docs/security.md`](docs/security.md)
 - Calidad y portfolio: [`docs/portfolio-calidad-ci.md`](docs/portfolio-calidad-ci.md)
-- Guia para LinkedIn y entrevistas: [`docs/linkedin-entrevistas.md`](docs/linkedin-entrevistas.md)
 - Capturas para portfolio: [`docs/capturas-portfolio.md`](docs/capturas-portfolio.md)
 - Publicacion en GitHub y LinkedIn: [`docs/publicacion-github-linkedin.md`](docs/publicacion-github-linkedin.md)
 - Decisiones de arquitectura: [`docs/adr`](docs/adr)
-
-## Pitch Para Entrevista
-
-> "Arka System es una plataforma de microservicios reactivos donde el checkout se coordina mediante saga coreografiada. Cada microservicio es dueno de sus datos, publica eventos mediante transactional outbox, consume eventos de forma idempotente y expone APIs documentadas con manejo centralizado de errores. El proyecto esta validado con pruebas automatizadas, JaCoCo, PIT mutation testing y GitHub Actions."
-
-Para publicarlo o explicarlo en entrevistas, usa la guia de [`docs/linkedin-entrevistas.md`](docs/linkedin-entrevistas.md), que incluye pitch de 30 segundos, pitch de 90 segundos, demo recomendada y texto base para LinkedIn.
 
 ## Roadmap
 

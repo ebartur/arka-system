@@ -23,4 +23,4 @@ Usar arquitectura limpia con limites hexagonales:
 - Las reglas de negocio pueden probarse sin bases de datos ni brokers.
 - La infraestructura puede cambiar sin reescribir los casos de uso.
 - Hay mas estructura que en un CRUD simple.
-- El proyecto es mas facil de explicar en entrevistas porque las responsabilidades estan separadas.
+- El proyecto es mas facil de auditar, mantener y evolucionar porque las responsabilidades estan separadas.

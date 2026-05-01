@@ -7,7 +7,6 @@ Esta carpeta contiene documentacion presentable del proyecto Arka System. Se exc
 - [Arquitectura C4](architecture-c4.md)
 - [Seguridad](security.md)
 - [Portfolio, calidad y CI](portfolio-calidad-ci.md)
-- [LinkedIn y entrevistas](linkedin-entrevistas.md)
 - [Capturas para portfolio](capturas-portfolio.md)
 - [Publicacion en GitHub y LinkedIn](publicacion-github-linkedin.md)
 - [ADRs](adr/)

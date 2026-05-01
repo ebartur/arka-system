@@ -23,9 +23,9 @@ Esta pagina resume como presentar el proyecto como una pieza de portfolio tecnic
 
 Total actual: 180 tests, 0 fallos, 0 errores.
 
-## Como Decirlo En Entrevista
+## Lectura De Calidad
 
-> "No me quede solo en que la demo funcione manualmente. Agregue una capa de calidad automatizada: pruebas unitarias y de WebFlux, reportes JaCoCo, pruebas de mutacion con PIT y un workflow de GitHub Actions que valida cada microservicio por separado."
+El proyecto no depende solo de una demo manual. Incluye una capa de calidad automatizada: pruebas unitarias y de WebFlux, reportes JaCoCo, pruebas de mutacion con PIT y un workflow de GitHub Actions que valida cada microservicio por separado.
 
 ## Prueba De Integracion Con Testcontainers
 

@@ -125,7 +125,7 @@ Total: 180 tests, 0 fallos, 0 errores.
 
 ## Evidencia Visual Recomendada
 
-Para publicaciones o destacados de LinkedIn, la secuencia sugerida de capturas es:
+La secuencia sugerida de capturas para mostrar el proyecto es:
 
 - arquitectura de alto nivel;
 - Swagger de `ms-orders` o `ms-payment`;
@@ -144,16 +144,11 @@ La guia completa esta en [`docs/capturas-portfolio.md`](docs/capturas-portfolio.
 - No se confia en que un evento llegue una sola vez: los consumidores son idempotentes.
 - No se deja Swagger como pantalla decorativa: documenta contratos, errores y seguridad.
 
-## Pitch Para Entrevista
-
-> "Arka System es una plataforma backend de microservicios donde implemente un checkout distribuido con saga coreografiada, outbox transaccional e idempotencia. Cada servicio tiene su propia base de datos, se integra por eventos Kafka o APIs bien definidas y esta validado con pruebas, JaCoCo, PIT, Testcontainers y CI. El objetivo fue demostrar criterio backend profesional, no solo construir CRUDs."
-
 ## Documentacion Recomendada
 
 - `docs/architecture-c4.md`: vista C4 de contexto, contenedores y saga/outbox.
 - `docs/security.md`: resumen de JWT, gateway, roles y OpenAPI.
 - `docs/portfolio-calidad-ci.md`: evidencia de calidad, CI y Testcontainers.
-- `docs/linkedin-entrevistas.md`: pitch, post de LinkedIn y preguntas de entrevista.
 - `docs/capturas-portfolio.md`: checklist de capturas para GitHub y LinkedIn.
 - `docs/publicacion-github-linkedin.md`: pasos para publicar el repo y hacerlo publico.
 - `docs/adr`: decisiones de arquitectura documentadas.

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Esta guia indica que capturas conviene preparar para GitHub, LinkedIn y entrevistas. La idea es que una persona pueda entender el valor del proyecto sin levantarlo localmente.
+Esta guia indica que capturas conviene preparar para GitHub y una revision tecnica del proyecto. La idea es que una persona pueda entender el valor del proyecto sin levantarlo localmente.
 
 Guarda las capturas en `docs/assets/screenshots/` y usa nombres descriptivos.
 
