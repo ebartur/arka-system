@@ -1,7 +1,7 @@
 buildscript {
 	ext {
 		cleanArchitectureVersion = '4.2.0'
-		springBootVersion = '4.0.3'
+		springBootVersion = '4.0.6'
 		sonarVersion = '7.2.3.7755'
 		jacocoVersion = '0.8.14'
 		pitestVersion = '1.19.0-rc.3'
